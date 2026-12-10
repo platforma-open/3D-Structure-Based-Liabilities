@@ -1,5 +1,7 @@
 # @platforma-open/milaboratories.3d-structure-based-liabilities.workflow
 
+## 1.4.0
+
 ## 1.3.5
 
 ## 1.3.4

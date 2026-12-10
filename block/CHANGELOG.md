@@ -1,5 +1,12 @@
 # @platforma-open/milaboratories.3d-structure-based-liabilities
 
+## 1.4.0
+
+### Patch Changes
+
+- 1800b8c: The block declares `applyParams`, the inverse of `templateParams`: params set the dataset and the two confidence gates, a gate they leave out goes back to its default, and the custom label and the table state are kept.
+- 0ae3e5a: Update SDK: `@platforma-sdk/model` and `@platforma-sdk/ui-vue` 1.97.0, `@platforma-sdk/test` 1.97.3.
+
 ## 1.3.5
 
 ## 1.3.4

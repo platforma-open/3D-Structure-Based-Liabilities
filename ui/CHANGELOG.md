@@ -1,5 +1,14 @@
 # @platforma-open/milaboratories.3d-structure-based-liabilities.ui
 
+## 1.4.0
+
+### Patch Changes
+
+- 0ae3e5a: Update SDK: `@platforma-sdk/model` and `@platforma-sdk/ui-vue` 1.97.0, `@platforma-sdk/test` 1.97.3.
+- Updated dependencies [1800b8c]
+- Updated dependencies [0ae3e5a]
+  - @platforma-open/milaboratories.3d-structure-based-liabilities.model@1.4.0
+
 ## 1.3.5
 
 ### Patch Changes
