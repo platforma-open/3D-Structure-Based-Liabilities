@@ -23,10 +23,16 @@ import {
 } from "@platforma-sdk/model";
 import { kind } from "@platforma-open/milaboratories.3d-structure-based-liabilities.kind";
 import type { BlockArgs, BlockData, BlockDataV1, DetectedMode } from "./types";
+import {
+  applyParams,
+  DEFAULT_CDR_CONF_THRESH,
+  DEFAULT_FR_CONF_THRESH,
+  deriveTemplateParams,
+} from "./params";
 
 export type { NumberingScheme, DetectedMode, BlockData, BlockArgs } from "./types";
 
-const dataModel = new DataModelBuilder({ kind })
+export const dataModel = new DataModelBuilder({ kind })
   .from<BlockDataV1>("v1")
   // v1 -> v2: drop the removed manual chain fields and seed the persisted
   // results-table state so existing block instances gain sortable tables.
@@ -37,14 +43,12 @@ const dataModel = new DataModelBuilder({ kind })
     customBlockLabel: v1.customBlockLabel,
     tableState: createPlDataTableStateV2(),
   }))
-  // `params` carries the kind's init-params contract, and is undefined whenever a
-  // block is created outside a template. So each field it can seed keeps its
-  // default behind a `??`. The seedable set is exactly what `.templateParams`
-  // projects back below — the two are inverses.
-  .init(({ params }) => ({
-    dataset: params?.dataset,
-    frConfThresh: params?.frConfThresh ?? 4.0,
-    cdrConfThresh: params?.cdrConfThresh ?? 6.0,
+  // The defaults only: a block created from params gets them through `applyParams`,
+  // on top of these.
+  .init(() => ({
+    dataset: undefined,
+    frConfThresh: DEFAULT_FR_CONF_THRESH,
+    cdrConfThresh: DEFAULT_CDR_CONF_THRESH,
     customBlockLabel: "",
     tableState: createPlDataTableStateV2(),
   }));
@@ -143,16 +147,8 @@ function findOnRecordAxis(ctx: ScoresCtx, name: string, valueType: ValueType) {
 }
 
 export const platforma = BlockModelV3.create({ dataModel, kind })
-  // Project back exactly the fields the kind's `BlockParams` declares, so
-  // exporting a block to a template and initializing one from it are inverses.
-  // `dataset` goes with the gates, so a project made from the template scores the
-  // structures of the block the original one read. `tableState` and
-  // `customBlockLabel` are not configuration, so they do not travel.
-  .templateParams((data) => ({
-    dataset: data.dataset,
-    frConfThresh: data.frConfThresh,
-    cdrConfThresh: data.cdrConfThresh,
-  }))
+  .templateParams(deriveTemplateParams)
+  .applyParams(applyParams)
   .args<BlockArgs>((data) => {
     if (!data.dataset?.primary?.column) {
       throw new Error("Pick a 3D structures dataset");
