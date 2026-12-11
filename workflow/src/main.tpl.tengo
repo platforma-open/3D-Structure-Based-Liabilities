@@ -67,16 +67,20 @@ wf.body(func(args) {
 	// canonical so the pure step dedups).
 	inputsMap := pdbCol.data.inputs()
 	indexLines := []
+
+	// 2x measured need
+	ram := exec.formula.size("pdbs", { default: 0 }).times(0.3).plus(exec.formula.gib(1)).
+		atLeast(exec.formula.gib(4)).staticFallback(exec.formula.gib(4))
+
 	cmd := exec.builder().
 		software(liabilitiesSw).
-		mem("4GiB").
-		cpu(2).
+		resources({ onCPU: { cpu: 2, ram: ram } }).
 		printErrStreamToStdout()
 
 	for keyJson in maps.getKeys(inputsMap) {
 		clonotypeKey := json.decode(keyJson)[0]
 		bareName := clonotypeKey + ".pdb"
-		cmd = cmd.addFile("pdbs/" + bareName, inputsMap[keyJson].getValue())
+		cmd = cmd.addFile("pdbs/" + bareName, inputsMap[keyJson].getValue(), { tag: "pdbs" })
 		indexLines = append(indexLines, clonotypeKey + "\t" + bareName)
 	}
 
