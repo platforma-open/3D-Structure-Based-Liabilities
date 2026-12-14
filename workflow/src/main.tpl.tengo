@@ -117,6 +117,7 @@ wf.body(func(args) {
 	result := cmd.
 		saveFile("per_clonotype.tsv").
 		saveFileContent("mode.json").
+		oomRetry().
 		run()
 	scoresTsv := result.getFile("per_clonotype.tsv")
 
