@@ -1,0 +1,7 @@
+f := import("@platforma-sdk/workflow-tengo:exec.formula")
+
+liabilitiesRam := func() {
+	return f.size("pdbs", { default: 0 }).times(0.3).plus(f.gib(1)).atLeast(f.gib(4)).staticFallback(f.gib(4))
+}
+
+export { liabilitiesRam: liabilitiesRam }

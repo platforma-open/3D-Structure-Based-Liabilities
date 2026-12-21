@@ -10,8 +10,9 @@
 
 wf := import("@platforma-sdk/workflow-tengo:workflow")
 assets := import("@platforma-sdk/workflow-tengo:assets")
+memory := import(":memory")
 exec := import("@platforma-sdk/workflow-tengo:exec")
-limits := import("@platforma-sdk/workflow-tengo:exec.limits")
+execLimits := import("@platforma-sdk/workflow-tengo:exec.limits")
 execConstants := import("@platforma-sdk/workflow-tengo:exec.constants")
 ll := import("@platforma-sdk/workflow-tengo:ll")
 maps := import("@platforma-sdk/workflow-tengo:maps")
@@ -71,8 +72,7 @@ wf.body(func(args) {
 	indexLines := []
 
 	// 2x measured need
-	ram := exec.formula.size("pdbs", { default: 0 }).times(0.3).plus(exec.formula.gib(1)).
-		atLeast(exec.formula.gib(4)).staticFallback(exec.formula.gib(4))
+	ram := memory.liabilitiesRam()
 
 	cmd := exec.builder().
 		software(liabilitiesSw).
@@ -116,7 +116,7 @@ wf.body(func(args) {
 	// from the structure's REMARK records, so no chain flags are passed.
 	cmd = cmd.arg("--numbering-scheme").arg("imgt")
 
-	if limits.oomFallbacksSupported(execConstants.HEAVY_QUEUE) {
+	if execLimits.oomFallbacksSupported(execConstants.HEAVY_QUEUE) {
 		cmd.oomRetry()
 	}
 	result := cmd.
