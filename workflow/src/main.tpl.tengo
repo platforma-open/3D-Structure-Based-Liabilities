@@ -11,6 +11,8 @@
 wf := import("@platforma-sdk/workflow-tengo:workflow")
 assets := import("@platforma-sdk/workflow-tengo:assets")
 exec := import("@platforma-sdk/workflow-tengo:exec")
+limits := import("@platforma-sdk/workflow-tengo:exec.limits")
+execConstants := import("@platforma-sdk/workflow-tengo:exec.constants")
 ll := import("@platforma-sdk/workflow-tengo:ll")
 maps := import("@platforma-sdk/workflow-tengo:maps")
 pframes := import("@platforma-sdk/workflow-tengo:pframes")
@@ -114,10 +116,12 @@ wf.body(func(args) {
 	// from the structure's REMARK records, so no chain flags are passed.
 	cmd = cmd.arg("--numbering-scheme").arg("imgt")
 
+	if limits.oomFallbacksSupported(execConstants.HEAVY_QUEUE) {
+		cmd.oomRetry()
+	}
 	result := cmd.
 		saveFile("per_clonotype.tsv").
 		saveFileContent("mode.json").
-		oomRetry().
 		run()
 	scoresTsv := result.getFile("per_clonotype.tsv")
 
