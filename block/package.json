@@ -50,7 +50,7 @@
       "support": "mailto:support@milaboratories.com",
       "description": "Per-clonotype structural developability analysis for antibody candidates.",
       "longDescription": "file:../docs/description.md",
-      "changelog": "file:../CHANGELOG.md",
+      "changelog": "file:CHANGELOG.md",
       "tags": [
         "antibody",
         "developability",

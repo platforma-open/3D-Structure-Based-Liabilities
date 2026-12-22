@@ -1,0 +1,48 @@
+test := import("@platforma-sdk/workflow-tengo:test")
+exec := import("@platforma-sdk/workflow-tengo:exec")
+fallback := import("@platforma-sdk/workflow-tengo:exec.fallback")
+units := import("@platforma-sdk/workflow-tengo:units")
+memory := import(":memory")
+f := exec.formula
+
+Test_liabilitiesRequest := func() {
+	for enabled in [false, true] {
+		// Capture file tags without a backend. The SDK applies the request and builds retries.
+		cmd := exec.builder()
+		request := undefined
+		apply := cmd.resources
+		cmd.resources = func(spec) {
+			request = spec
+			return apply(spec)
+		}
+		tags := {}
+		cmd.addFile = func(name, file, opts) {
+			test.isEqual("pdbs/" + file, name)
+			tags[opts.tag] = append(is_undefined(tags[opts.tag]) ? [] : tags[opts.tag], name)
+		}
+		memory.configure(cmd, func(queue) {
+			test.isEqual("heavy", queue)
+			return enabled
+		})
+		test.isEqual("heavy", request.queue)
+		test.isEqual(2, request.onCPU.cpu)
+		evaluate := func(pdbs) {
+			ast := f.resolveAst(request.onCPU.ram, tags, append(pdbs, "pdb_index.tsv"))
+			return f.evaluateResource(ast, { size: func(files) {
+				test.isEqual(pdbs, files)
+				return len(files) * 10 * units.GiB
+			} }, "ram")
+		}
+		test.isEqual(4 * units.GiB, evaluate([]))
+		memory.addPdb(cmd, "a.pdb", "a.pdb")
+		test.isEqual(4 * units.GiB, evaluate(["pdbs/a.pdb"]))
+		memory.addPdb(cmd, "b.pdb", "b.pdb")
+		test.isEqual({ pdbs: ["pdbs/a.pdb", "pdbs/b.pdb"] }, tags)
+		test.isEqual(7 * units.GiB, evaluate(["pdbs/a.pdb", "pdbs/b.pdb"]))
+		for i, factor in (enabled ? [1, 2, 4] : [1]) {
+			if i > 0 { cmd = cmd._fallbackEntries().OOM[0].builder }
+			test.isEqual(4 * units.GiB * factor, fallback.ramBytes(cmd._ramRequest()))
+		}
+		test.isTrue(is_undefined(cmd._fallbackEntries()), "no additional retries")
+	}
+}
