@@ -116,6 +116,8 @@ wf.body(func(args) {
 	// from the structure's REMARK records, so no chain flags are passed.
 	cmd = cmd.arg("--numbering-scheme").arg("imgt")
 
+	// Without OOM reporting, oomRetry() starts with the largest retry
+	// allocation. Keep the original request on unsupported queues.
 	if execLimits.oomFallbacksSupported(execConstants.HEAVY_QUEUE) {
 		cmd.oomRetry()
 	}
