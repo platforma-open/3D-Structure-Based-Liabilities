@@ -5,11 +5,16 @@ memory := import(":memory")
 
 Test_liabilitiesRam := func() {
 	ram := memory.liabilitiesRam()
-	resolved := f.resolveAst(ram, { pdbs: ["input"] }, ["input"])
-	evaluate := func(bytes) {
-		return f.evaluateResource(resolved, { size: func(files) { return bytes } }, "test")
+	evaluate := func(pdbs) {
+		resolved := f.resolveAst(ram, { pdbs: pdbs }, append(pdbs, "index.tsv"))
+		size := func(files) {
+			test.isEqual(pdbs, files)
+			return len(files) * 10 * units.GiB
+		}
+		return f.evaluateResource(resolved, { size: size }, "test")
 	}
-	test.isEqual(4 * units.GiB, evaluate(0))
-	test.isEqual(7 * units.GiB, evaluate(20 * units.GiB))
+	test.isEqual(4 * units.GiB, evaluate([]))
+	test.isEqual(4 * units.GiB, evaluate(["a.pdb"]))
+	test.isEqual(7 * units.GiB, evaluate(["a.pdb", "b.pdb"]))
 	test.isEqual(4 * units.GiB, f.fallbackOf(ram))
 }

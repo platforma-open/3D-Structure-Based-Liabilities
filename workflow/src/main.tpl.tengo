@@ -71,12 +71,9 @@ wf.body(func(args) {
 	inputsMap := pdbCol.data.inputs()
 	indexLines := []
 
-	// 2x measured need
-	ram := memory.liabilitiesRam()
-
 	cmd := exec.builder().
 		software(liabilitiesSw).
-		resources({ onCPU: { cpu: 2, ram: ram } }).
+		resources({ onCPU: { cpu: 2, ram: memory.liabilitiesRam() } }).
 		printErrStreamToStdout()
 
 	for keyJson in maps.getKeys(inputsMap) {
