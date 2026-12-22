@@ -13,7 +13,6 @@ assets := import("@platforma-sdk/workflow-tengo:assets")
 memory := import(":memory")
 exec := import("@platforma-sdk/workflow-tengo:exec")
 execLimits := import("@platforma-sdk/workflow-tengo:exec.limits")
-execConstants := import("@platforma-sdk/workflow-tengo:exec.constants")
 ll := import("@platforma-sdk/workflow-tengo:ll")
 maps := import("@platforma-sdk/workflow-tengo:maps")
 pframes := import("@platforma-sdk/workflow-tengo:pframes")
@@ -71,15 +70,14 @@ wf.body(func(args) {
 	inputsMap := pdbCol.data.inputs()
 	indexLines := []
 
-	cmd := exec.builder().
+	cmd := memory.configure(exec.builder(), execLimits.oomFallbacksSupported).
 		software(liabilitiesSw).
-		resources({ onCPU: { cpu: 2, ram: memory.liabilitiesRam() } }).
 		printErrStreamToStdout()
 
 	for keyJson in maps.getKeys(inputsMap) {
 		clonotypeKey := json.decode(keyJson)[0]
 		bareName := clonotypeKey + ".pdb"
-		cmd = cmd.addFile("pdbs/" + bareName, inputsMap[keyJson].getValue(), { tag: "pdbs" })
+		memory.addPdb(cmd, bareName, inputsMap[keyJson].getValue())
 		indexLines = append(indexLines, clonotypeKey + "\t" + bareName)
 	}
 
@@ -113,11 +111,6 @@ wf.body(func(args) {
 	// from the structure's REMARK records, so no chain flags are passed.
 	cmd = cmd.arg("--numbering-scheme").arg("imgt")
 
-	// Without OOM reporting, oomRetry() starts with the largest retry
-	// allocation. Keep the original request on unsupported queues.
-	if execLimits.oomFallbacksSupported(execConstants.HEAVY_QUEUE) {
-		cmd.oomRetry()
-	}
 	result := cmd.
 		saveFile("per_clonotype.tsv").
 		saveFileContent("mode.json").
