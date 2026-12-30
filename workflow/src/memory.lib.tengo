@@ -1,0 +1,21 @@
+execConstants := import("@platforma-sdk/workflow-tengo:exec.constants")
+f := import("@platforma-sdk/workflow-tengo:exec.formula")
+
+configure := func(cmd, supportsOOM) {
+	queue := execConstants.HEAVY_QUEUE
+	// Backends without resource formulas use the previous 4 GiB request.
+	ram := f.size("pdbs", { default: 0 }).times(0.3).plus(f.gib(1)).atLeast(f.gib(4)).staticFallback(f.gib(4))
+	cmd.resources({ queue: queue, onCPU: { cpu: 2, ram: ram } })
+	// Without OOM reporting, oomRetry() starts with the largest retry
+	// allocation. Keep the initial request on unsupported queues.
+	if supportsOOM(queue) {
+		cmd.oomRetry()
+	}
+	return cmd
+}
+
+addPdb := func(cmd, name, file) {
+	cmd.addFile("pdbs/" + name, file, { tag: "pdbs" })
+}
+
+export { configure: configure, addPdb: addPdb }

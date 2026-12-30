@@ -10,7 +10,9 @@
 
 wf := import("@platforma-sdk/workflow-tengo:workflow")
 assets := import("@platforma-sdk/workflow-tengo:assets")
+memory := import(":memory")
 exec := import("@platforma-sdk/workflow-tengo:exec")
+execLimits := import("@platforma-sdk/workflow-tengo:exec.limits")
 ll := import("@platforma-sdk/workflow-tengo:ll")
 maps := import("@platforma-sdk/workflow-tengo:maps")
 pframes := import("@platforma-sdk/workflow-tengo:pframes")
@@ -67,16 +69,15 @@ wf.body(func(args) {
 	// canonical so the pure step dedups).
 	inputsMap := pdbCol.data.inputs()
 	indexLines := []
-	cmd := exec.builder().
+
+	cmd := memory.configure(exec.builder(), execLimits.oomFallbacksSupported).
 		software(liabilitiesSw).
-		mem("4GiB").
-		cpu(2).
 		printErrStreamToStdout()
 
 	for keyJson in maps.getKeys(inputsMap) {
 		clonotypeKey := json.decode(keyJson)[0]
 		bareName := clonotypeKey + ".pdb"
-		cmd = cmd.addFile("pdbs/" + bareName, inputsMap[keyJson].getValue())
+		memory.addPdb(cmd, bareName, inputsMap[keyJson].getValue())
 		indexLines = append(indexLines, clonotypeKey + "\t" + bareName)
 	}
 
