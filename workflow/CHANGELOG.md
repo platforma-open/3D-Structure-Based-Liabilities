@@ -1,5 +1,11 @@
 # @platforma-open/milaboratories.3d-structure-based-liabilities.workflow
 
+## 1.4.1
+
+### Patch Changes
+
+- 1f68d25: Liability analysis now sizes memory from the total size of the PDB files, with a 4 GiB minimum. On supported queues, analysis can retry twice after an out-of-memory failure, doubling memory each time.
+
 ## 1.4.0
 
 ## 1.3.5

@@ -1,5 +1,12 @@
 # @platforma-open/milaboratories.3d-structure-based-liabilities.model
 
+## 1.4.1
+
+### Patch Changes
+
+- Updated dependencies [1f68d25]
+  - @platforma-open/milaboratories.3d-structure-based-liabilities.kind@1.1.1
+
 ## 1.4.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # @platforma-open/milaboratories.3d-structure-based-liabilities.ui
 
+## 1.4.1
+
+### Patch Changes
+
+- @platforma-open/milaboratories.3d-structure-based-liabilities.model@1.4.1
+
 ## 1.4.0
 
 ### Patch Changes
